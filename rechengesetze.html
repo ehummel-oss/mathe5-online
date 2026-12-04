@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rechengesetze | Mathe 5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf4f6;color:#17364b;font-family:"Century Gothic",Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:20px}a{color:inherit}.back{display:inline-block;text-decoration:none;background:white;border-radius:12px;padding:12px 17px;font-weight:bold;margin-bottom:15px}
+.hero{background:linear-gradient(120deg,#153b62,#176c73 65%,#29a27d);color:white;border-radius:27px;padding:27px;position:relative;overflow:hidden}
+.hero:after{content:"⚡";position:absolute;right:25px;top:15px;font-size:110px;opacity:.19}.hero h1{font-size:clamp(28px,5vw,43px);margin:7px 0}.hero p{max-width:620px;line-height:1.55}
+.pill{display:inline-block;background:#ffe69d;color:#293d4b;padding:7px 12px;border-radius:30px;font-weight:900;font-size:13px}
+.panel{background:white;border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 10px 24px #173a4c15}
+.levels{display:flex;gap:8px;flex-wrap:wrap}.level{background:#e8f1f8;padding:9px 13px;border-radius:12px;font-weight:800;font-size:13px}
+.progress{background:#e2eef2;border-radius:30px;height:13px;overflow:hidden;margin:13px 0}.progress>div{height:100%;background:linear-gradient(90deg,#35bb8e,#f0bd42);transition:width .2s}
+.expression{font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:.3px;background:#f3f8fc;border:2px solid #d5e7ee;border-radius:19px;padding:22px 12px;text-align:center;overflow-wrap:anywhere}
+.step-title{font-size:19px;font-weight:900;margin:19px 0 11px}.options{display:grid;grid-template-columns:1fr;gap:10px}
+button{font-family:inherit;cursor:pointer;border:0;font-size:16px;font-weight:800;border-radius:13px;padding:13px 16px}
+.choice{background:#f4f9ff;border:2px solid #bfd8e9;color:#1b4058;text-align:left;min-height:53px}
+.choice:hover{background:#e3f4ff}.choice:disabled{opacity:.7;cursor:default}
+.primary{background:#126f6b;color:white}.secondary{background:#ffe5a0;color:#3c3b28}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex-shrink:0}
+input{font:inherit;font-size:23px;border:2px solid #aacbd7;border-radius:13px;padding:11px;width:160px;max-width:100%}
+.msg{padding:13px 16px;border-radius:13px;margin-top:12px;font-weight:700;line-height:1.5}.good{background:#e1f9e9;color:#125a39}.bad{background:#fff0eb;color:#9a3929}
+.hint{background:#fdf4d7;border-radius:12px;padding:12px;line-height:1.5}.hidden{display:none!important}
+small{color:#597181}.finish{font-size:22px;text-align:center;padding:30px}.explain{line-height:1.6;color:#385466}
+@media(min-width:650px){.options{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><main><a class="back" href="lernbereich-2.html">← Zurück zu Lernbereich II</a>
+<div class="hero"><span class="pill">MATHE 5 · LERNBEREICH II</span><h1>🧠 Clever statt schwer!</h1><p>Die Rechnung sieht zunächst fies aus. Aber mit <b>Tauschen</b> und <b>Klammern verschieben</b> wird sie plötzlich kinderleicht. Entdecke den besten Kopfrechentrick!</p></div>
+<section class="panel"><div class="levels"><span class="level">⭐ Level 1: Plus-Tricks</span><span class="level">⭐⭐ Level 2: Mal-Tricks</span><span class="level">⭐⭐⭐ Level 3: Kombi-Profis</span></div>
+<div class="row" style="justify-content:space-between;margin-top:18px"><b id="counter">Aufgabe 1 von 15</b><span class="pill" id="score">0 ⭐</span></div><div class="progress"><div id="bar" style="width:0%"></div></div>
+<div id="game"><p id="category" style="font-weight:800;color:#147d79"></p><div class="step-title">😵 Sieht schwierig aus, oder?</div><div class="expression" id="original"></div>
+<div class="step-title">💡 Welche Umformung macht es leicht?</div><div class="options" id="options"></div>
+<div id="feedback"></div>
+<div id="calculate" class="hidden"><div class="step-title">🧮 Jetzt geht’s im Kopf! Wie lautet das Ergebnis?</div><div class="expression" id="smart"></div><p class="explain" id="explanation"></p><div class="row"><input id="result" type="number" inputmode="numeric" placeholder="Ergebnis" aria-label="Ergebnis"><button class="primary" id="check">Prüfen ✓</button></div><div id="answerFeedback"></div></div>
+<div class="row" style="margin-top:20px"><button class="secondary" id="hint">💡 Tipp anzeigen</button><button class="primary hidden" id="next">Nächste Aufgabe →</button></div><div id="hintText" class="hint hidden" style="margin-top:12px"></div>
+</div><div id="finish" class="finish hidden"></div></section>
+<section class="panel"><b>📌 Das solltest du entdecken</b><p class="explain"><b>Tauschgesetz:</b> Beim Addieren und Multiplizieren darfst du Zahlen vertauschen.<br><b>Verbindungsgesetz:</b> Bei diesen beiden Rechenarten darfst du Klammern anders setzen. Die Reihenfolge der Zahlen bleibt beim reinen Klammernverschieben gleich.<br><b>Achtung:</b> Bei Minus und Geteilt darfst du diese Regeln nicht einfach anwenden!</p></section>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function create(type){
+let a,b,c,d,original,correct,wrong,answer,explain,hint;
+if(type===0){ // addition: swap and regroup
+a=pick([18,27,36,45,64,75,125,175]);c=pick([200,300])-a;
+b=ri(11,69);d=100-b;
+original=`${a} + ${b} + ${c} + ${d}`;
+correct=`(${a} + ${c}) + (${b} + ${d})`;
+wrong=[`(${a} + ${b}) + (${c} + ${d})`,`(${a} + ${d}) + (${b} + ${c})`,`${a} + (${b} + ${c}) + ${d}`];
+answer=a+b+c+d;explain=`${a} + ${c} = ${a+c} und ${b} + ${d} = 100. Zwei einfache Zwischenergebnisse!`;
+hint="Suche Zahlen, die zusammen einen vollen Hunderter ergeben.";
+}else if(type===1){ // associative addition: no swap, change parentheses
+a=ri(12,65);b=pick([17,28,39,46,57,68]);c=100-b;
+original=`(${a} + ${b}) + ${c}`;
+correct=`${a} + (${b} + ${c})`;
+wrong=[`(${a} + ${c}) + ${b}`,`(${a} + ${b}) + ${c}`,`${a} + (${b} − ${c})`];
+answer=a+100;explain=`Die Zahlen bleiben in derselben Reihenfolge: ${b} + ${c} = 100. Nur die Klammer wandert!`;
+hint="Schau dir die letzten beiden Zahlen an. Welche Summe ergeben sie?";
+}else if(type===2){ // multiplication swap
+a=pick([4,8]);c=a===4?25:125;b=ri(7,19);
+original=`${a} · ${b} · ${c}`;
+correct=`(${a} · ${c}) · ${b}`;
+wrong=[`(${a} · ${b}) · ${c}`,`${a} · (${b} · ${c})`,`(${a} + ${c}) · ${b}`];
+answer=a*b*c;explain=`${a} · ${c} = ${a*c}. Damit wird die Multiplikation viel leichter.`;
+hint="Suche die beiden Faktoren, die zusammen 100 oder 1000 ergeben.";
+}else if(type===3){ // association only multiplication
+a=ri(3,9);b=pick([4,8]);c=b===4?25:125;
+original=`(${a} · ${b}) · ${c}`;
+correct=`${a} · (${b} · ${c})`;
+wrong=[`(${a} · ${c}) · ${b}`,`(${a} · ${b}) · ${c}`,`${a} · (${b} + ${c})`];
+answer=a*b*c;explain=`${b} · ${c} = ${b*c}. Die Faktoren stehen weiterhin in derselben Reihenfolge.`;
+hint="Die letzten beiden Faktoren ergeben eine runde Zahl.";
+}else{ // advanced four factors
+a=pick([4,8]);b=ri(7,19);c=a===4?25:125;d=pick([2,3,5]);
+original=`${a} · ${b} · ${c} · ${d}`;
+correct=`(${a} · ${c}) · (${b} · ${d})`;
+wrong=[`(${a} · ${b}) · (${c} · ${d})`,`(${a} + ${c}) · (${b} + ${d})`,`${a} · (${b} · ${c}) · ${d}`];
+answer=a*b*c*d;explain=`Erst ${a} · ${c} = ${a*c}, danach ${b} · ${d} = ${b*d}.`;
+hint="Welche beiden Faktoren ergeben 100 oder 1000?";
+}
+return {type,original,correct,wrong,answer,explain,hint};
+}
+let questions=[],pos=0,score=0,chosen=false,solved=false;
+function newSet(){questions=shuffle([0,0,0,1,1,2,2,2,3,3,3,4,4,4,4]).map(create);pos=0;score=0;render()}
+function render(){
+if(pos>=questions.length){$("game").classList.add("hidden");$("finish").classList.remove("hidden");$("finish").innerHTML=`🏆<h2>Geschafft!</h2><p>Du hast ${score} von 15 Kopfrechenaufgaben gelöst.</p><button class="primary" id="again">15 neue Aufgaben starten ↻</button>`;$("again").onclick=()=>{$("finish").classList.add("hidden");$("game").classList.remove("hidden");newSet()};$("bar").style.width="100%";return}
+let q=questions[pos];chosen=false;solved=false;$("counter").textContent=`Aufgabe ${pos+1} von 15`;$("score").textContent=`${score} ⭐`;$("bar").style.width=`${pos/15*100}%`;
+$("category").textContent=q.type<2?"PLUS-TRICK · geschickt addieren":q.type<4?"MAL-TRICK · geschickt multiplizieren":"PROFI-TRICK · clever kombinieren";
+$("original").textContent=q.original;$("options").innerHTML="";$("feedback").innerHTML="";$("answerFeedback").innerHTML="";$("calculate").classList.add("hidden");$("next").classList.add("hidden");$("hintText").classList.add("hidden");$("result").value="";
+const opts=shuffle([q.correct,...q.wrong]);opts.forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>choose(o,b);$("options").append(b)});
+$("hintText").textContent=q.hint;$("hint").onclick=()=>{$("hintText").classList.toggle("hidden")};
+}
+function choose(choice,button){let q=questions[pos];if(chosen)return;
+if(choice!==q.correct){button.style.borderColor="#d97969";$("feedback").innerHTML='<div class="msg bad">Das Ergebnis wäre vielleicht gleich, aber hier gibt es einen noch leichteren Kopfrechenweg. Suche die runden Zahlen!</div>';chosen=true;setTimeout(()=>{chosen=false;$("feedback").innerHTML=""},1100);return}
+chosen=true;$("feedback").innerHTML='<div class="msg good">Genau! So wird die Aufgabe plötzlich einfach. 🎉</div>';
+document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
+$("calculate").classList.remove("hidden");$("smart").textContent=q.correct;$("explanation").textContent=q.explain;$("result").focus();
+}
+function check(){if(!chosen||solved)return;let q=questions[pos],v=$("result").value;if(v.trim()==="")return;
+if(Number(v)===q.answer){solved=true;score++;$("score").textContent=`${score} ⭐`;$("answerFeedback").innerHTML='<div class="msg good">Richtig gerechnet! 🌟</div>';$("next").classList.remove("hidden");$("check").disabled=true}
+else {$("answerFeedback").innerHTML='<div class="msg bad">Noch nicht! Rechne zuerst die einfachen Teilaufgaben und versuche es erneut.</div>'}
+}
+$("check").onclick=check;$("result").addEventListener("keydown",e=>{if(e.key==="Enter")check()});$("next").onclick=()=>{pos++;$("check").disabled=false;render()};
+newSet();
+</script></body></html>
