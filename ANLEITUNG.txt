@@ -1,0 +1,5 @@
+1. ZIP entpacken. Geld_Mathe5_Lernmission.html ins Hauptverzeichnis des GitHub-Repositories mathe5-online hochladen.
+2. Wenn lernbereich-3.html noch der zuletzt bereitgestellten Fassung entspricht, durch die mitgelieferte Datei ersetzen. Falls du die Seite inzwischen geändert hast, bitte nur diese Kachel in die bestehende <section class="tiles"> einfügen:
+<a class="tile open" href="Geld_Mathe5_Lernmission.html"><span class="icon">🎄</span><h2>Mission Weihnachtsmarkt</h2><p>Geführte Geld-Lernstunde mit Verständnisfragen und Merke-Zettel</p><span class="go">Mission starten →</span></a>
+3. Commit changes. Nach der Veröffentlichung erscheint die neue Kachel in Lernbereich III. Die bisherigen Übungen und anderen Dateien bleiben unverändert.
+Der Merke-Zettel ist in der HTML-Datei enthalten und wird erst am Ende freigeschaltet.
